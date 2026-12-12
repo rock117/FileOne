@@ -22,6 +22,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Sort
 import androidx.compose.material.icons.automirrored.outlined.ViewList
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.ContentCopy
@@ -90,6 +91,7 @@ fun BrowserScreen(
     onGrantAllFiles: () -> Unit = {},
     onOpenSearch: (String) -> Unit = {},
     onOpenPreview: (String, String) -> Unit = { _, _ -> },
+    onOpenAnalysis: () -> Unit = {},
     openPath: String? = null,
     onOpenConsumed: () -> Unit = {},
     revealPath: String? = null,
@@ -207,6 +209,7 @@ fun BrowserScreen(
                     onRefresh = viewModel::refresh,
                     onPaste = viewModel::paste,
                     onSearch = { onOpenSearch(state.path) },
+                    onOpenAnalysis = onOpenAnalysis,
                 )
             }
         },
@@ -409,8 +412,10 @@ private fun BrowserTopBar(
     onRefresh: () -> Unit,
     onPaste: () -> Unit,
     onSearch: () -> Unit,
+    onOpenAnalysis: () -> Unit,
 ) {
     var sortMenuOpen by remember { mutableStateOf(false) }
+    var overflowOpen by remember { mutableStateOf(false) }
 
     TopAppBar(
         title = {
@@ -477,6 +482,23 @@ private fun BrowserTopBar(
             }
             IconButton(onClick = onRefresh) {
                 Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.browser_refresh))
+            }
+            Box {
+                IconButton(onClick = { overflowOpen = true }) {
+                    Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.more_actions))
+                }
+                DropdownMenu(
+                    expanded = overflowOpen,
+                    onDismissRequest = { overflowOpen = false },
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.analysis_title)) },
+                        onClick = {
+                            overflowOpen = false
+                            onOpenAnalysis()
+                        },
+                    )
+                }
             }
         },
     )

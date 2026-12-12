@@ -72,8 +72,9 @@ interface TrashDao {
 }
 
 @Database(
-    entities = [DirPrefEntity::class, TrashEntity::class, SearchHistoryEntity::class, OpenWithEntity::class],
-    version = 4,
+    entities = [DirPrefEntity::class, TrashEntity::class, SearchHistoryEntity::class, OpenWithEntity::class,
+        CategoryStatEntity::class, LargeFileEntity::class, DuplicateEntity::class, AnalysisMetaEntity::class],
+    version = 5,
     exportSchema = true,
 )
 abstract class FileOneDatabase : RoomDatabase() {
@@ -81,6 +82,7 @@ abstract class FileOneDatabase : RoomDatabase() {
     abstract fun trashDao(): TrashDao
     abstract fun searchHistoryDao(): SearchHistoryDao
     abstract fun openWithDao(): OpenWithDao
+    abstract fun analysisDao(): AnalysisDao
 
     companion object {
         val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -126,6 +128,22 @@ abstract class FileOneDatabase : RoomDatabase() {
                         `updatedAt` INTEGER NOT NULL
                     )
                     """.trimIndent(),
+                )
+            }
+        }
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `analysis_category` (`category` TEXT NOT NULL PRIMARY KEY, `fileCount` INTEGER NOT NULL, `totalBytes` INTEGER NOT NULL)",
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `analysis_large` (`path` TEXT NOT NULL PRIMARY KEY, `name` TEXT NOT NULL, `size` INTEGER NOT NULL, `mimeType` TEXT, `lastModified` INTEGER NOT NULL)",
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `analysis_duplicate` (`id` INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, `groupId` INTEGER NOT NULL, `path` TEXT NOT NULL, `name` TEXT NOT NULL, `size` INTEGER NOT NULL, `hash` TEXT NOT NULL)",
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `analysis_meta` (`id` INTEGER NOT NULL PRIMARY KEY, `completedAt` INTEGER NOT NULL, `totalBytes` INTEGER NOT NULL, `fileCount` INTEGER NOT NULL)",
                 )
             }
         }
