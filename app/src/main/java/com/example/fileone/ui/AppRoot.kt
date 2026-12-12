@@ -19,10 +19,12 @@ import com.example.fileone.ui.permission.PermissionViewModel
 import com.example.fileone.ui.preview.ImagePreviewScreen
 import com.example.fileone.ui.preview.TextPreviewScreen
 import com.example.fileone.ui.search.SearchScreen
+import com.example.fileone.ui.settings.SettingsScreen
 
 private const val ROUTE_BROWSER = "browser"
 private const val ROUTE_SEARCH = "search"
 private const val ROUTE_ANALYSIS = "analysis"
+private const val ROUTE_SETTINGS = "settings"
 private const val ROUTE_PREVIEW_TEXT = "preview_text"
 private const val ROUTE_PREVIEW_IMAGE = "preview_image"
 private const val ARG_PATH = "path"
@@ -70,11 +72,16 @@ fun AppRoot(viewModel: PermissionViewModel = hiltViewModel()) {
                     navController.navigate("$route/${Uri.encode(path)}")
                 },
                 onOpenAnalysis = { navController.navigate(ROUTE_ANALYSIS) },
+                onOpenSettings = { navController.navigate(ROUTE_SETTINGS) },
                 openPath = openPath,
                 onOpenConsumed = { entry.savedStateHandle[KEY_OPEN] = null },
                 revealPath = revealPath,
                 onRevealConsumed = { entry.savedStateHandle[KEY_REVEAL] = null },
             )
+        }
+
+        composable(ROUTE_SETTINGS) {
+            SettingsScreen(onBack = { navController.popBackStack() })
         }
 
         composable(ROUTE_ANALYSIS) {

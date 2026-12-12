@@ -129,4 +129,36 @@
     <string name="analysis_duplicate_summary">%1$d 组，可释放约 %2$s</string>
     <string name="analysis_empty">还没有扫描结果</string>
     <string name="more_actions">更多</string>
+
+    <string name="settings_title">设置</string>
+    <string name="settings_appearance">外观</string>
+    <string name="settings_dynamic_color">使用壁纸颜色</string>
+    <string name="settings_dynamic_color_hint">由系统壁纸取色（Android 12+）</string>
+    <string name="settings_accent">强调色</string>
+    <string name="theme_system">跟随系统</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_dark">深色</string>
+    <string name="theme_black">纯黑</string>
+    <string name="accent_violet">紫</string>
+    <string name="accent_blue">蓝</string>
+    <string name="accent_green">绿</string>
+    <string name="accent_orange">橙</string>
+    <string name="accent_pink">粉</string>
+    <string name="settings_browsing">浏览</string>
+    <string name="settings_show_hidden_hint">显示以 . 开头的文件与目录</string>
+    <string name="settings_default_sort">默认排序</string>
+    <string name="settings_default_view">默认视图</string>
+    <string name="settings_reset_dir_prefs">重置目录浏览偏好</string>
+    <string name="settings_reset_dir_prefs_hint">清除各目录单独记住的排序、视图与位置</string>
+    <string name="settings_trash">回收站</string>
+    <string name="settings_retention">保留期</string>
+    <string name="settings_retention_never">永不</string>
+    <string name="settings_empty_trash">清空回收站</string>
+    <string name="settings_empty_trash_confirm">回收站内容将被永久删除，无法恢复。</string>
+    <string name="settings_trash_usage">%1$d 项 · %2$s</string>
+    <string name="settings_open_with">打开方式记忆</string>
+    <string name="settings_remove">移除</string>
+    <string name="settings_clear_all">全部清除</string>
+    <string name="settings_permissions">权限</string>
+    <string name="settings_permission_status">存储权限状态</string>
 </resources>

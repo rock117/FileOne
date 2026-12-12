@@ -13,6 +13,7 @@ import com.example.fileone.data.ops.OpOutcome
 import com.example.fileone.data.prefs.BrowserPrefsRepository
 import com.example.fileone.data.prefs.toSortOrder
 import com.example.fileone.data.prefs.toViewMode
+import com.example.fileone.data.settings.SettingsRepository
 import com.example.fileone.data.storage.StorageAccessException
 import com.example.fileone.data.worker.FileOperationScheduler
 import com.example.fileone.data.worker.FileOperationWorker
@@ -88,6 +89,7 @@ class BrowserViewModel @Inject constructor(
     private val operations: FileOperationRepository,
     private val scheduler: FileOperationScheduler,
     private val opener: FileOpener,
+    private val settingsRepository: SettingsRepository,
 ) : ViewModel() {
 
     private var activeWorkId: UUID? = null
@@ -101,7 +103,11 @@ class BrowserViewModel @Inject constructor(
     private var loadJob: Job? = null
 
     init {
-        load(rootPath, resetScroll = true)
+        viewModelScope.launch {
+            val settings = settingsRepository.current()
+            _state.update { it.copy(includeHidden = settings.showHidden) }
+            load(rootPath, resetScroll = true)
+        }
     }
 
     fun openDirectory(path: String) {
@@ -471,8 +477,9 @@ class BrowserViewModel @Inject constructor(
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
             val pref = prefsRepository.prefFor(path)
-            val sort = pref?.toSortOrder() ?: SortOrder()
-            val viewMode = pref?.toViewMode() ?: ViewMode.LIST
+            val settings = settingsRepository.current()
+            val sort = pref?.toSortOrder() ?: settings.defaultSort
+            val viewMode = pref?.toViewMode() ?: settings.defaultViewMode
             val scrollIndex = if (resetScroll) 0 else pref?.scrollIndex ?: 0
 
             _state.update {

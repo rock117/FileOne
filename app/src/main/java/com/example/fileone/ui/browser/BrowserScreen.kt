@@ -92,6 +92,7 @@ fun BrowserScreen(
     onOpenSearch: (String) -> Unit = {},
     onOpenPreview: (String, String) -> Unit = { _, _ -> },
     onOpenAnalysis: () -> Unit = {},
+    onOpenSettings: () -> Unit = {},
     openPath: String? = null,
     onOpenConsumed: () -> Unit = {},
     revealPath: String? = null,
@@ -210,6 +211,7 @@ fun BrowserScreen(
                     onPaste = viewModel::paste,
                     onSearch = { onOpenSearch(state.path) },
                     onOpenAnalysis = onOpenAnalysis,
+                    onOpenSettings = onOpenSettings,
                 )
             }
         },
@@ -413,6 +415,7 @@ private fun BrowserTopBar(
     onPaste: () -> Unit,
     onSearch: () -> Unit,
     onOpenAnalysis: () -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
     var sortMenuOpen by remember { mutableStateOf(false) }
     var overflowOpen by remember { mutableStateOf(false) }
@@ -496,6 +499,13 @@ private fun BrowserTopBar(
                         onClick = {
                             overflowOpen = false
                             onOpenAnalysis()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.settings_title)) },
+                        onClick = {
+                            overflowOpen = false
+                            onOpenSettings()
                         },
                     )
                 }
