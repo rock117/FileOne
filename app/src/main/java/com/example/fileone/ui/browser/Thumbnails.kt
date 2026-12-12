@@ -105,6 +105,7 @@ private fun imageModel(item: FileItem): Any =
     item.uri?.let(Uri::parse) ?: File(item.path)
 
 @Composable
+@Suppress("ProduceStateDoesNotAssignValue") // 未启用时有意不加载缩略图
 private fun VideoThumbnail(
     context: Context,
     item: FileItem,
@@ -112,7 +113,10 @@ private fun VideoThumbnail(
     size: Dp,
 ) {
     val bitmap by produceState(initialValue = ThumbnailCache.get(item.path), item.path, enabled) {
-        if (!enabled) return@produceState
+        if (!enabled) {
+            value = value
+            return@produceState
+        }
         value = ThumbnailCache.get(item.path) ?: withContext(Dispatchers.IO) {
             runCatching {
                 ThumbnailUtils.createVideoThumbnail(File(item.path), Size(160, 160), null)
@@ -137,6 +141,7 @@ private fun VideoThumbnail(
 }
 
 @Composable
+@Suppress("ProduceStateDoesNotAssignValue") // 未启用时有意不加载缩略图
 private fun ApkThumbnail(
     context: Context,
     item: FileItem,
@@ -144,7 +149,10 @@ private fun ApkThumbnail(
     size: Dp,
 ) {
     val bitmap by produceState(initialValue = ThumbnailCache.get(item.path), item.path, enabled) {
-        if (!enabled) return@produceState
+        if (!enabled) {
+            value = value
+            return@produceState
+        }
         value = ThumbnailCache.get(item.path) ?: withContext(Dispatchers.IO) {
             runCatching {
                 val info = context.packageManager.getPackageArchiveInfo(item.path, 0)

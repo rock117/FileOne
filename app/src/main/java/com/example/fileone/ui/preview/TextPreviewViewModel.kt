@@ -51,7 +51,16 @@ class TextPreviewViewModel @Inject constructor(
                     if (file.isDirectory) error("这不是一个文件")
                     val truncated = file.length() > MAX_BYTES
                     val bytes = if (truncated) {
-                        file.inputStream().use { it.readNBytes(MAX_BYTES.toInt()) }
+                        file.inputStream().use { input ->
+                            val buffer = ByteArray(MAX_BYTES.toInt())
+                            var read = 0
+                            while (read < buffer.size) {
+                                val count = input.read(buffer, read, buffer.size - read)
+                                if (count <= 0) break
+                                read += count
+                            }
+                            buffer.copyOf(read)
+                        }
                     } else {
                         file.readBytes()
                     }
