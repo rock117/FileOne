@@ -14,22 +14,27 @@ import androidx.navigation.navArgument
 import com.example.fileone.data.storage.AccessLevel
 import com.example.fileone.ui.analysis.AnalysisScreen
 import com.example.fileone.ui.browser.BrowserScreen
+import com.example.fileone.ui.dashboard.CategoryListScreen
+import com.example.fileone.ui.dashboard.DashboardScreen
+import com.example.fileone.ui.favorites.FavoritesScreen
 import com.example.fileone.ui.permission.PermissionScreen
 import com.example.fileone.ui.permission.PermissionViewModel
 import com.example.fileone.ui.preview.ImagePreviewScreen
 import com.example.fileone.ui.preview.TextPreviewScreen
 import com.example.fileone.ui.search.SearchScreen
-import com.example.fileone.ui.favorites.FavoritesScreen
 import com.example.fileone.ui.settings.SettingsScreen
 
+private const val ROUTE_DASHBOARD = "dashboard"
 private const val ROUTE_BROWSER = "browser"
 private const val ROUTE_SEARCH = "search"
 private const val ROUTE_ANALYSIS = "analysis"
 private const val ROUTE_SETTINGS = "settings"
 private const val ROUTE_FAVORITES = "favorites"
+private const val ROUTE_CATEGORY = "category"
 private const val ROUTE_PREVIEW_TEXT = "preview_text"
 private const val ROUTE_PREVIEW_IMAGE = "preview_image"
 private const val ARG_PATH = "path"
+private const val ARG_KEY = "key"
 private const val KEY_REVEAL = "revealPath"
 private const val KEY_OPEN = "openPath"
 
@@ -58,8 +63,29 @@ fun AppRoot(
     val navController = rememberNavController()
     val context = androidx.compose.ui.platform.LocalContext.current
 
-    NavHost(navController = navController, startDestination = ROUTE_BROWSER) {
-        composable(ROUTE_BROWSER) { entry ->
+    NavHost(navController = navController, startDestination = ROUTE_DASHBOARD) {
+        composable(ROUTE_DASHBOARD) {
+            DashboardScreen(
+                onOpenCategory = { key -> navController.navigate("$ROUTE_CATEGORY/$key") },
+                onOpenDirectory = { path ->
+                    navController.navigate("$ROUTE_BROWSER?$ARG_PATH=${Uri.encode(path)}")
+                },
+                onOpenBrowser = { navController.navigate(ROUTE_BROWSER) },
+                onOpenAnalysis = { navController.navigate(ROUTE_ANALYSIS) },
+                onOpenFavorites = { navController.navigate(ROUTE_FAVORITES) },
+            )
+        }
+
+        composable(
+            route = "$ROUTE_BROWSER?$ARG_PATH={$ARG_PATH}",
+            arguments = listOf(
+                navArgument(ARG_PATH) {
+                    type = NavType.StringType
+                    defaultValue = ""
+                },
+            ),
+        ) { entry ->
+            val argPath = entry.arguments?.getString(ARG_PATH).orEmpty().ifEmpty { null }
             val openPath by entry.savedStateHandle
                 .getStateFlow<String?>(KEY_OPEN, null)
                 .collectAsStateWithLifecycle()
@@ -79,19 +105,25 @@ fun AppRoot(
                 onOpenAnalysis = { navController.navigate(ROUTE_ANALYSIS) },
                 onOpenSettings = { navController.navigate(ROUTE_SETTINGS) },
                 onOpenFavorites = { navController.navigate(ROUTE_FAVORITES) },
-                openPath = openPath ?: initialOpenPath,
+                openPath = openPath ?: argPath ?: initialOpenPath,
                 onOpenConsumed = { entry.savedStateHandle[KEY_OPEN] = null },
                 revealPath = revealPath,
                 onRevealConsumed = { entry.savedStateHandle[KEY_REVEAL] = null },
             )
         }
 
+        composable(
+            route = "$ROUTE_CATEGORY/{$ARG_KEY}",
+            arguments = listOf(navArgument(ARG_KEY) { type = NavType.StringType }),
+        ) {
+            CategoryListScreen(onBack = { navController.popBackStack() })
+        }
+
         composable(ROUTE_FAVORITES) {
             FavoritesScreen(
                 onBack = { navController.popBackStack() },
                 onOpenDirectory = { path ->
-                    navController.previousBackStackEntry?.savedStateHandle?.set(KEY_OPEN, path)
-                    navController.popBackStack()
+                    navController.navigate("$ROUTE_BROWSER?$ARG_PATH=${Uri.encode(path)}")
                 },
             )
         }
@@ -125,8 +157,7 @@ fun AppRoot(
             SearchScreen(
                 onBack = { navController.popBackStack() },
                 onOpenDirectory = { path ->
-                    navController.previousBackStackEntry?.savedStateHandle?.set(KEY_OPEN, path)
-                    navController.popBackStack()
+                    navController.navigate("$ROUTE_BROWSER?$ARG_PATH=${Uri.encode(path)}")
                 },
                 onRevealFile = { path ->
                     navController.previousBackStackEntry?.savedStateHandle?.set(KEY_REVEAL, path)

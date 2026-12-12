@@ -172,4 +172,13 @@
     <string name="favorites_drag">拖动排序</string>
     <string name="favorites_add">收藏当前目录</string>
     <string name="favorites_remove_current">取消收藏</string>
+
+    <string name="dashboard_title">FileOne</string>
+    <string name="dashboard_categories">分类</string>
+    <string name="dashboard_all_files">所有文件</string>
+    <string name="dashboard_recent">最近文件</string>
+    <string name="dashboard_recent_empty">还没有最近文件</string>
+    <string name="dashboard_category_empty">这个分类下还没有文件</string>
+    <string name="dashboard_more">查看全部</string>
+    <string name="dashboard_needs_permission">需授权</string>
 </resources>
