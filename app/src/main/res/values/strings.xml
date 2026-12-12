@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FileOne</string>
+
+    <string name="permission_title">需要存储权限</string>
+    <string name="permission_body">FileOne 需要读取权限来浏览和管理你的文件。\n建议授予“所有文件访问”，以获得完整的浏览、搜索与写入能力。</string>
+    <string name="permission_grant_media">授予媒体权限</string>
+    <string name="permission_grant_all_files">授予所有文件访问</string>
+    <string name="permission_recheck">重新检测</string>
+    <string name="permission_limited_title">当前为受限模式</string>
+    <string name="permission_limited_body">仅能访问图片、视频与音频。文档、安装包与目录浏览需要“所有文件访问”。</string>
+
+    <string name="storage_level_full">完整访问</string>
+    <string name="storage_level_media">受限访问（仅媒体）</string>
+    <string name="storage_level_none">无权限</string>
+    <string name="storage_volumes_title">存储卷</string>
+    <string name="storage_volume_free">可用 %1$s / 共 %2$s</string>
+    <string name="storage_volume_removable">可移除</string>
+
+    <string name="restricted_path_title">系统限制访问</string>
+    <string name="restricted_path_body">Android 11 起，系统禁止应用直接访问该目录。可单独授权该目录后继续浏览。</string>
+    <string name="restricted_path_grant">选择该目录并授权</string>
+
+    <string name="browser_root_label">内部存储</string>
+    <string name="browser_empty">此文件夹为空</string>
+    <string name="browser_error_retry">重试</string>
+    <string name="browser_sort">排序方式</string>
+    <string name="browser_sort_name">名称</string>
+    <string name="browser_sort_size">大小</string>
+    <string name="browser_sort_modified">修改时间</string>
+    <string name="browser_sort_type">类型</string>
+    <string name="browser_view_list">切换为列表视图</string>
+    <string name="browser_view_grid">切换为网格视图</string>
+    <string name="browser_hidden_show">显示隐藏文件</string>
+    <string name="browser_hidden_hide">不显示隐藏文件</string>
+    <string name="browser_refresh">刷新</string>
+    <string name="browser_back">返回上级</string>
+    <string name="browser_selected_count">已选 %1$d 项</string>
+    <string name="browser_select_all">全选</string>
+    <string name="browser_exit_selection">退出多选</string>
+
+    <string name="op_new_folder">新建文件夹</string>
+    <string name="op_open">打开</string>
+    <string name="op_copy">复制</string>
+    <string name="op_cut">移动</string>
+    <string name="op_paste">粘贴</string>
+    <string name="op_rename">重命名</string>
+    <string name="op_delete">删除</string>
+    <string name="op_properties">属性</string>
+    <string name="op_share">分享</string>
+    <string name="op_batch_rename">批量重命名</string>
+    <string name="op_move_to">移动到…</string>
+    <string name="op_copy_to">复制到…</string>
+    <string name="op_cancel">取消</string>
+    <string name="op_confirm">确定</string>
+    <string name="op_close">关闭</string>
+
+    <string name="dialog_new_folder_title">新建文件夹</string>
+    <string name="dialog_rename_title">重命名</string>
+    <string name="dialog_name_hint">名称</string>
+    <string name="dialog_error_empty">名称不能为空</string>
+    <string name="dialog_error_invalid">名称不能包含 / 或 \\</string>
+    <string name="dialog_error_duplicate">名称已存在</string>
+
+    <string name="dialog_delete_title">确认删除</string>
+    <string name="dialog_delete_message">将删除 %1$d 个项目，默认移入回收站，可在回收站恢复。</string>
+    <string name="dialog_delete_permanent">彻底删除</string>
+    <string name="dialog_delete_to_trash">移入回收站</string>
+
+    <string name="dialog_conflict_title">目标位置存在同名项</string>
+    <string name="dialog_conflict_overwrite">覆盖</string>
+    <string name="dialog_conflict_keep_both">保留两者</string>
+    <string name="dialog_conflict_skip">跳过</string>
+
+    <string name="dialog_properties_title">属性</string>
+    <string name="properties_name">名称</string>
+    <string name="properties_path">路径</string>
+    <string name="properties_size">大小</string>
+    <string name="properties_children">包含项</string>
+    <string name="properties_modified">修改时间</string>
+    <string name="properties_mime">类型</string>
+    <string name="properties_loading">计算中…</string>
+
+    <string name="dialog_move_to_title">选择目标目录</string>
+    <string name="dialog_batch_rename_title">批量重命名</string>
+    <string name="batch_rename_template_hint">模板，如 照片_{n}</string>
+    <string name="batch_rename_hint_help">支持 {n} 序号与 {name} 原名称</string>
+    <string name="batch_rename_preview">预览</string>
+    <string name="batch_rename_conflict">存在重名</string>
+
+    <string name="worker_ops_title">文件操作进行中</string>
+    <string name="worker_ops_progress">已完成 %1$d / %2$d</string>
+    <string name="worker_ops_cancel">取消</string>
+    <string name="worker_ops_channel">文件操作</string>
+</resources>

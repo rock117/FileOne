@@ -1,0 +1,28 @@
+package com.example.fileone.data.db
+
+import android.content.Context
+import androidx.room.Room
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object DatabaseModule {
+
+    @Provides
+    @Singleton
+    fun provideDatabase(@ApplicationContext context: Context): FileOneDatabase =
+        Room.databaseBuilder(context, FileOneDatabase::class.java, "fileone.db")
+            .addMigrations(FileOneDatabase.MIGRATION_1_2)
+            .build()
+
+    @Provides
+    fun provideDirPrefDao(database: FileOneDatabase): DirPrefDao = database.dirPrefDao()
+
+    @Provides
+    fun provideTrashDao(database: FileOneDatabase): TrashDao = database.trashDao()
+}
