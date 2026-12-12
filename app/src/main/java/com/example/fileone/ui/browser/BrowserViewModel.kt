@@ -1,6 +1,10 @@
 package com.example.fileone.ui.browser
 
+import android.content.IntentSender
 import android.net.Uri
+import android.provider.MediaStore
+import androidx.core.net.toUri
+import com.example.fileone.data.trash.MediaTrashHelper
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.WorkInfo
@@ -26,6 +30,7 @@ import com.example.fileone.domain.model.SortOrder
 import com.example.fileone.domain.model.ViewMode
 import com.example.fileone.domain.repository.StorageRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -80,6 +85,8 @@ data class BrowserUiState(
     val highlightPath: String? = null,
     val favoritePaths: Set<String> = emptySet(),
     val undoTrash: List<TrashEntity> = emptyList(),
+    val pendingSystemTrash: IntentSender? = null,
+    val pendingTrashItems: List<FileItem> = emptyList(),
     val openOutcome: OpenOutcome? = null,
     val chooserItem: FileItem? = null,
 ) {
@@ -89,6 +96,7 @@ data class BrowserUiState(
 
 @HiltViewModel
 class BrowserViewModel @Inject constructor(
+    @ApplicationContext private val context: android.content.Context,
     private val storageRepository: StorageRepository,
     private val prefsRepository: BrowserPrefsRepository,
     private val operations: FileOperationRepository,
@@ -416,6 +424,21 @@ class BrowserViewModel @Inject constructor(
     fun confirmDelete(items: List<FileItem>, permanent: Boolean) {
         if (items.isEmpty()) return
         _state.update { it.copy(dialog = null, isBusy = true, selection = emptySet(), progress = null) }
+        if (!permanent && MediaTrashHelper.isSupported()) {
+            val mediaUris = items
+                .filter { it.source == com.example.fileone.domain.model.FileSourceKind.MEDIA_STORE && it.uri != null }
+                .mapNotNull { it.uri?.toUri() }
+            if (mediaUris.isNotEmpty() && mediaUris.size == items.size) {
+                val sender = MediaTrashHelper.createTrashRequest(context.contentResolver, mediaUris)
+                if (sender != null) {
+                    _state.update {
+                        it.copy(dialog = null, pendingSystemTrash = sender, pendingTrashItems = items)
+                    }
+                    return
+                }
+            }
+        }
+
         if (permanent) {
             val workId = scheduler.enqueueDelete(items, permanent = true)
             observeWork(workId, permanent = true)
@@ -425,6 +448,28 @@ class BrowserViewModel @Inject constructor(
                 _state.update {
                     it.copy(
                         isBusy = false,
+                        undoTrash = moved,
+                        message = if (moved.isEmpty()) "删除失败" else "已移入回收站 ${moved.size} 项",
+                    )
+                }
+                refresh()
+            }
+        }
+    }
+
+    /** 系统回收站确认结果：同意则已由系统处理，取消则回退到应用回收站。 */
+    fun onSystemTrashResult(approved: Boolean) {
+        val items = _state.value.pendingTrashItems
+        _state.update { it.copy(pendingSystemTrash = null, pendingTrashItems = emptyList()) }
+        if (approved) {
+            _state.update { it.copy(message = "已移入系统回收站") }
+            refresh()
+        } else if (items.isNotEmpty()) {
+            // 用户拒绝了系统回收站，回退到应用回收站（不再走系统确认）
+            viewModelScope.launch {
+                val moved = trashRepository.moveToTrashReturning(items)
+                _state.update {
+                    it.copy(
                         undoTrash = moved,
                         message = if (moved.isEmpty()) "删除失败" else "已移入回收站 ${moved.size} 项",
                     )

@@ -162,6 +162,19 @@ fun BrowserScreen(
         }
     }
 
+    val systemTrashLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartIntentSenderForResult(),
+    ) { result ->
+        viewModel.onSystemTrashResult(result.resultCode == android.app.Activity.RESULT_OK)
+    }
+
+    LaunchedEffect(state.pendingSystemTrash) {
+        val sender = state.pendingSystemTrash ?: return@LaunchedEffect
+        systemTrashLauncher.launch(
+            androidx.activity.result.IntentSenderRequest.Builder(sender).build(),
+        )
+    }
+
     LaunchedEffect(state.message) {
         val message = state.message ?: return@LaunchedEffect
         val result = if (state.undoTrash.isNotEmpty()) {
