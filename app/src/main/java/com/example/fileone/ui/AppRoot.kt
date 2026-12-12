@@ -24,6 +24,7 @@ import com.example.fileone.ui.preview.TextPreviewScreen
 import com.example.fileone.ui.search.SearchScreen
 import com.example.fileone.ui.settings.SettingsScreen
 import com.example.fileone.ui.trash.TrashScreen
+import com.example.fileone.ui.theme.Motion
 
 private const val ROUTE_DASHBOARD = "dashboard"
 private const val ROUTE_BROWSER = "browser"
@@ -65,7 +66,12 @@ fun AppRoot(
     val navController = rememberNavController()
     val context = androidx.compose.ui.platform.LocalContext.current
 
-    NavHost(navController = navController, startDestination = ROUTE_DASHBOARD) {
+    NavHost(
+        navController = navController,
+        startDestination = ROUTE_DASHBOARD,
+        enterTransition = { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(Motion.FAST)) },
+        exitTransition = { androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(Motion.FAST)) },
+    ) {
         composable(ROUTE_DASHBOARD) {
             DashboardScreen(
                 onOpenCategory = { key -> navController.navigate("$ROUTE_CATEGORY/$key") },

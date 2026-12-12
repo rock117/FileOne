@@ -310,6 +310,7 @@ fun BrowserScreen(
                     ) {
                         items(state.items, key = { it.path }) { item ->
                             FileGridCell(
+                                modifier = Modifier.animateItem(),
                                 item = item,
                                 selected = item.path in state.selection,
                                 thumbnailsEnabled = thumbnailsEnabled,
@@ -328,6 +329,7 @@ fun BrowserScreen(
                     ) {
                         items(state.items, key = { it.path }) { item ->
                             FileListRow(
+                                modifier = Modifier.animateItem(),
                                 item = item,
                                 selected = item.path in state.selection,
                                 thumbnailsEnabled = thumbnailsEnabled,

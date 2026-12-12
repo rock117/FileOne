@@ -51,6 +51,7 @@ import com.example.fileone.data.settings.ThemeMode
 import com.example.fileone.domain.model.SortField
 import com.example.fileone.domain.model.ViewMode
 import com.example.fileone.ui.common.formatBytes
+import com.example.fileone.ui.storage.rememberSafTreeLauncher
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -221,6 +222,14 @@ fun SettingsScreen(
                             context.startActivity(viewModel.allFilesIntent())
                         }
                     },
+                )
+            }
+            item {
+                val grantSaf = rememberSafTreeLauncher { uri -> viewModel.grantAndroidData(uri) }
+                ActionRow(
+                    title = stringResource(R.string.settings_android_data),
+                    subtitle = stringResource(R.string.settings_android_data_hint),
+                    onClick = grantSaf,
                 )
             }
         }

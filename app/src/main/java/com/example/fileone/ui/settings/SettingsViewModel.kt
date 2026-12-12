@@ -12,6 +12,10 @@ import com.example.fileone.data.settings.ThemeMode
 import com.example.fileone.data.storage.AccessLevel
 import com.example.fileone.data.storage.StoragePermissionState
 import com.example.fileone.data.trash.TrashRepository
+import com.example.fileone.domain.repository.StorageRepository
+import android.net.Uri
+import java.io.File
+import android.os.Environment
 import com.example.fileone.domain.model.SortField
 import com.example.fileone.domain.model.ViewMode
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -39,6 +43,7 @@ class SettingsViewModel @Inject constructor(
     private val trashRepository: TrashRepository,
     private val openWithRepository: OpenWithRepository,
     private val permissionState: StoragePermissionState,
+    private val storageRepository: StorageRepository,
 ) : ViewModel() {
 
     private val _settings = MutableStateFlow(AppSettings())
@@ -118,4 +123,11 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun allFilesIntent() = permissionState.allFilesAccessIntent()
+
+    /** 授权 Android/data：系统限制目录只能通过 SAF 单独授权。 */
+    fun grantAndroidData(uri: Uri) = viewModelScope.launch {
+        val path = File(Environment.getExternalStorageDirectory(), "Android/data").absolutePath
+        storageRepository.grantSaf(path, uri)
+        _state.update { it.copy(message = "已授权 Android/data") }
+    }
 }

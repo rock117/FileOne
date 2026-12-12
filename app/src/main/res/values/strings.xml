@@ -161,6 +161,8 @@
     <string name="settings_clear_all">全部清除</string>
     <string name="settings_permissions">权限</string>
     <string name="settings_permission_status">存储权限状态</string>
+    <string name="settings_android_data">访问 Android/data</string>
+    <string name="settings_android_data_hint">系统限制该目录，需单独授权后才能浏览</string>
 
     <string name="favorites_title">收藏夹</string>
     <string name="favorites_empty">还没有收藏目录。浏览到目标目录后点顶部星标即可收藏。</string>
