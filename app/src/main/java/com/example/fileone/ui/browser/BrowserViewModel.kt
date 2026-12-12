@@ -13,7 +13,9 @@ import com.example.fileone.data.ops.OpOutcome
 import com.example.fileone.data.prefs.BrowserPrefsRepository
 import com.example.fileone.data.prefs.toSortOrder
 import com.example.fileone.data.prefs.toViewMode
+import com.example.fileone.data.db.TrashEntity
 import com.example.fileone.data.favorites.FavoriteRepository
+import com.example.fileone.data.trash.TrashRepository
 import com.example.fileone.data.settings.SettingsRepository
 import com.example.fileone.data.storage.StorageAccessException
 import com.example.fileone.data.worker.FileOperationScheduler
@@ -77,6 +79,7 @@ data class BrowserUiState(
     val progress: Float? = null,
     val highlightPath: String? = null,
     val favoritePaths: Set<String> = emptySet(),
+    val undoTrash: List<TrashEntity> = emptyList(),
     val openOutcome: OpenOutcome? = null,
     val chooserItem: FileItem? = null,
 ) {
@@ -93,6 +96,7 @@ class BrowserViewModel @Inject constructor(
     private val opener: FileOpener,
     private val settingsRepository: SettingsRepository,
     private val favorites: FavoriteRepository,
+    private val trashRepository: TrashRepository,
 ) : ViewModel() {
 
     private var activeWorkId: UUID? = null
@@ -412,8 +416,40 @@ class BrowserViewModel @Inject constructor(
     fun confirmDelete(items: List<FileItem>, permanent: Boolean) {
         if (items.isEmpty()) return
         _state.update { it.copy(dialog = null, isBusy = true, selection = emptySet(), progress = null) }
-        val workId = scheduler.enqueueDelete(items, permanent)
-        observeWork(workId, permanent)
+        if (permanent) {
+            val workId = scheduler.enqueueDelete(items, permanent = true)
+            observeWork(workId, permanent = true)
+        } else {
+            viewModelScope.launch {
+                val moved = trashRepository.moveToTrashReturning(items)
+                _state.update {
+                    it.copy(
+                        isBusy = false,
+                        undoTrash = moved,
+                        message = if (moved.isEmpty()) "删除失败" else "已移入回收站 ${moved.size} 项",
+                    )
+                }
+                refresh()
+            }
+        }
+    }
+
+    fun undoDelete() {
+        val entries = _state.value.undoTrash
+        if (entries.isEmpty()) return
+        viewModelScope.launch {
+            var restored = 0
+            for (entry in entries) {
+                if (trashRepository.restore(entry).isSuccess) restored++
+            }
+            _state.update {
+                it.copy(
+                    undoTrash = emptyList(),
+                    message = if (restored == entries.size) "已撤销" else "已恢复 $restored / ${entries.size} 项",
+                )
+            }
+            refresh()
+        }
     }
 
     fun performTransfer(

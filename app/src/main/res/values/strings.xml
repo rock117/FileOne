@@ -181,4 +181,11 @@
     <string name="dashboard_category_empty">这个分类下还没有文件</string>
     <string name="dashboard_more">查看全部</string>
     <string name="dashboard_needs_permission">需授权</string>
+
+    <string name="trash_title">回收站</string>
+    <string name="trash_empty">回收站是空的</string>
+    <string name="trash_summary">%1$d 项 · %2$s · 保留 %3$d 天</string>
+    <string name="trash_restore">恢复</string>
+    <string name="trash_purge">彻底删除</string>
+    <string name="undo_delete">撤销</string>
 </resources>

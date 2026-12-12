@@ -46,8 +46,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -96,6 +98,7 @@ fun BrowserScreen(
     onOpenAnalysis: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onOpenFavorites: () -> Unit = {},
+    onOpenTrash: () -> Unit = {},
     openPath: String? = null,
     onOpenConsumed: () -> Unit = {},
     revealPath: String? = null,
@@ -161,7 +164,17 @@ fun BrowserScreen(
 
     LaunchedEffect(state.message) {
         val message = state.message ?: return@LaunchedEffect
-        snackbarHostState.showSnackbar(message)
+        val result = if (state.undoTrash.isNotEmpty()) {
+            snackbarHostState.showSnackbar(
+                message = message,
+                actionLabel = context.getString(R.string.undo_delete),
+                duration = SnackbarDuration.Long,
+            )
+        } else {
+            snackbarHostState.showSnackbar(message)
+            null
+        }
+        if (result == SnackbarResult.ActionPerformed) viewModel.undoDelete()
         viewModel.consumeMessage()
     }
 
@@ -216,6 +229,7 @@ fun BrowserScreen(
                     onOpenAnalysis = onOpenAnalysis,
                     onOpenSettings = onOpenSettings,
                     onOpenFavorites = onOpenFavorites,
+                    onOpenTrash = onOpenTrash,
                     isFavorite = state.path in state.favoritePaths,
                     onToggleFavorite = { viewModel.toggleFavorite(state.path) },
                 )
@@ -424,6 +438,7 @@ private fun BrowserTopBar(
     onOpenAnalysis: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenFavorites: () -> Unit,
+    onOpenTrash: () -> Unit,
     isFavorite: Boolean,
     onToggleFavorite: () -> Unit,
 ) {
@@ -526,6 +541,13 @@ private fun BrowserTopBar(
                         onClick = {
                             overflowOpen = false
                             onOpenFavorites()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.trash_title)) },
+                        onClick = {
+                            overflowOpen = false
+                            onOpenTrash()
                         },
                     )
                     DropdownMenuItem(

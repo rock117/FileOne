@@ -23,6 +23,7 @@ import com.example.fileone.ui.preview.ImagePreviewScreen
 import com.example.fileone.ui.preview.TextPreviewScreen
 import com.example.fileone.ui.search.SearchScreen
 import com.example.fileone.ui.settings.SettingsScreen
+import com.example.fileone.ui.trash.TrashScreen
 
 private const val ROUTE_DASHBOARD = "dashboard"
 private const val ROUTE_BROWSER = "browser"
@@ -31,6 +32,7 @@ private const val ROUTE_ANALYSIS = "analysis"
 private const val ROUTE_SETTINGS = "settings"
 private const val ROUTE_FAVORITES = "favorites"
 private const val ROUTE_CATEGORY = "category"
+private const val ROUTE_TRASH = "trash"
 private const val ROUTE_PREVIEW_TEXT = "preview_text"
 private const val ROUTE_PREVIEW_IMAGE = "preview_image"
 private const val ARG_PATH = "path"
@@ -105,6 +107,7 @@ fun AppRoot(
                 onOpenAnalysis = { navController.navigate(ROUTE_ANALYSIS) },
                 onOpenSettings = { navController.navigate(ROUTE_SETTINGS) },
                 onOpenFavorites = { navController.navigate(ROUTE_FAVORITES) },
+                onOpenTrash = { navController.navigate(ROUTE_TRASH) },
                 openPath = openPath ?: argPath ?: initialOpenPath,
                 onOpenConsumed = { entry.savedStateHandle[KEY_OPEN] = null },
                 revealPath = revealPath,
@@ -130,6 +133,10 @@ fun AppRoot(
 
         composable(ROUTE_SETTINGS) {
             SettingsScreen(onBack = { navController.popBackStack() })
+        }
+
+        composable(ROUTE_TRASH) {
+            TrashScreen(onBack = { navController.popBackStack() })
         }
 
         composable(ROUTE_ANALYSIS) {

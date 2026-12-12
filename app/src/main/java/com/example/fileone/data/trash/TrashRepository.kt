@@ -26,8 +26,11 @@ class TrashRepository @Inject constructor(
 
     fun trashDir(): File = File(Environment.getExternalStorageDirectory(), TRASH_DIR_NAME)
 
-    suspend fun moveToTrash(items: List<FileItem>): Int = withContext(io) {
-        var moved = 0
+    suspend fun moveToTrash(items: List<FileItem>): Int = moveToTrashReturning(items).size
+
+    /** 返回本次实际移入回收站的条目，供撤销使用。 */
+    suspend fun moveToTrashReturning(items: List<FileItem>): List<TrashEntity> = withContext(io) {
+        val moved = mutableListOf<TrashEntity>()
         val dir = trashDir().apply { mkdirs() }
         for (item in items) {
             val source = File(item.path)
@@ -43,18 +46,17 @@ class TrashRepository @Inject constructor(
             }
             if (!ok) continue
 
-            dao.insert(
-                TrashEntity(
-                    originalPath = item.path,
-                    trashPath = target.absolutePath,
-                    name = source.name,
-                    size = if (item.isDirectory) 0L else item.size,
-                    isDirectory = item.isDirectory,
-                    mimeType = item.mimeType,
-                    deletedAt = System.currentTimeMillis(),
-                ),
+            val entity = TrashEntity(
+                originalPath = item.path,
+                trashPath = target.absolutePath,
+                name = source.name,
+                size = if (item.isDirectory) 0L else item.size,
+                isDirectory = item.isDirectory,
+                mimeType = item.mimeType,
+                deletedAt = System.currentTimeMillis(),
             )
-            moved++
+            dao.insert(entity)
+            moved += entity
         }
         moved
     }
