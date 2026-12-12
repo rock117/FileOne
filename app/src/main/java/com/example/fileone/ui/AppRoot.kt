@@ -19,12 +19,14 @@ import com.example.fileone.ui.permission.PermissionViewModel
 import com.example.fileone.ui.preview.ImagePreviewScreen
 import com.example.fileone.ui.preview.TextPreviewScreen
 import com.example.fileone.ui.search.SearchScreen
+import com.example.fileone.ui.favorites.FavoritesScreen
 import com.example.fileone.ui.settings.SettingsScreen
 
 private const val ROUTE_BROWSER = "browser"
 private const val ROUTE_SEARCH = "search"
 private const val ROUTE_ANALYSIS = "analysis"
 private const val ROUTE_SETTINGS = "settings"
+private const val ROUTE_FAVORITES = "favorites"
 private const val ROUTE_PREVIEW_TEXT = "preview_text"
 private const val ROUTE_PREVIEW_IMAGE = "preview_image"
 private const val ARG_PATH = "path"
@@ -32,7 +34,10 @@ private const val KEY_REVEAL = "revealPath"
 private const val KEY_OPEN = "openPath"
 
 @Composable
-fun AppRoot(viewModel: PermissionViewModel = hiltViewModel()) {
+fun AppRoot(
+    initialOpenPath: String? = null,
+    viewModel: PermissionViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     LifecycleResumeEffect(Unit) {
@@ -73,10 +78,21 @@ fun AppRoot(viewModel: PermissionViewModel = hiltViewModel()) {
                 },
                 onOpenAnalysis = { navController.navigate(ROUTE_ANALYSIS) },
                 onOpenSettings = { navController.navigate(ROUTE_SETTINGS) },
-                openPath = openPath,
+                onOpenFavorites = { navController.navigate(ROUTE_FAVORITES) },
+                openPath = openPath ?: initialOpenPath,
                 onOpenConsumed = { entry.savedStateHandle[KEY_OPEN] = null },
                 revealPath = revealPath,
                 onRevealConsumed = { entry.savedStateHandle[KEY_REVEAL] = null },
+            )
+        }
+
+        composable(ROUTE_FAVORITES) {
+            FavoritesScreen(
+                onBack = { navController.popBackStack() },
+                onOpenDirectory = { path ->
+                    navController.previousBackStackEntry?.savedStateHandle?.set(KEY_OPEN, path)
+                    navController.popBackStack()
+                },
             )
         }
 

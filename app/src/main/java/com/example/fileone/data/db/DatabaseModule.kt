@@ -22,6 +22,7 @@ object DatabaseModule {
                 FileOneDatabase.MIGRATION_2_3,
                 FileOneDatabase.MIGRATION_3_4,
                 FileOneDatabase.MIGRATION_4_5,
+                FileOneDatabase.MIGRATION_5_6,
             )
             .build()
 
@@ -40,4 +41,7 @@ object DatabaseModule {
 
     @Provides
     fun provideAnalysisDao(database: FileOneDatabase): AnalysisDao = database.analysisDao()
+
+    @Provides
+    fun provideFavoriteDao(database: FileOneDatabase): FavoriteDao = database.favoriteDao()
 }

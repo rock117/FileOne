@@ -161,4 +161,15 @@
     <string name="settings_clear_all">全部清除</string>
     <string name="settings_permissions">权限</string>
     <string name="settings_permission_status">存储权限状态</string>
+
+    <string name="favorites_title">收藏夹</string>
+    <string name="favorites_empty">还没有收藏目录。浏览到目标目录后点顶部星标即可收藏。</string>
+    <string name="favorites_invalid">目录已失效</string>
+    <string name="favorites_rename">设置别名</string>
+    <string name="favorites_alias_hint">显示名称（留空恢复原名）</string>
+    <string name="favorites_remove">移除收藏</string>
+    <string name="favorites_shortcut">发送到桌面</string>
+    <string name="favorites_drag">拖动排序</string>
+    <string name="favorites_add">收藏当前目录</string>
+    <string name="favorites_remove_current">取消收藏</string>
 </resources>

@@ -13,6 +13,7 @@ import com.example.fileone.data.ops.OpOutcome
 import com.example.fileone.data.prefs.BrowserPrefsRepository
 import com.example.fileone.data.prefs.toSortOrder
 import com.example.fileone.data.prefs.toViewMode
+import com.example.fileone.data.favorites.FavoriteRepository
 import com.example.fileone.data.settings.SettingsRepository
 import com.example.fileone.data.storage.StorageAccessException
 import com.example.fileone.data.worker.FileOperationScheduler
@@ -75,6 +76,7 @@ data class BrowserUiState(
     val isBusy: Boolean = false,
     val progress: Float? = null,
     val highlightPath: String? = null,
+    val favoritePaths: Set<String> = emptySet(),
     val openOutcome: OpenOutcome? = null,
     val chooserItem: FileItem? = null,
 ) {
@@ -90,6 +92,7 @@ class BrowserViewModel @Inject constructor(
     private val scheduler: FileOperationScheduler,
     private val opener: FileOpener,
     private val settingsRepository: SettingsRepository,
+    private val favorites: FavoriteRepository,
 ) : ViewModel() {
 
     private var activeWorkId: UUID? = null
@@ -107,6 +110,19 @@ class BrowserViewModel @Inject constructor(
             val settings = settingsRepository.current()
             _state.update { it.copy(includeHidden = settings.showHidden) }
             load(rootPath, resetScroll = true)
+        }
+    }
+
+    fun refreshFavorites() {
+        viewModelScope.launch {
+            _state.update { it.copy(favoritePaths = favorites.list().map { fav -> fav.path }.toSet()) }
+        }
+    }
+
+    fun toggleFavorite(path: String) {
+        viewModelScope.launch {
+            if (path in _state.value.favoritePaths) favorites.remove(path) else favorites.add(path)
+            refreshFavorites()
         }
     }
 

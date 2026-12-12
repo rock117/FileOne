@@ -24,6 +24,7 @@ import androidx.compose.material.icons.automirrored.outlined.ViewList
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.ContentPaste
@@ -33,6 +34,7 @@ import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.DropdownMenu
@@ -93,6 +95,7 @@ fun BrowserScreen(
     onOpenPreview: (String, String) -> Unit = { _, _ -> },
     onOpenAnalysis: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
+    onOpenFavorites: () -> Unit = {},
     openPath: String? = null,
     onOpenConsumed: () -> Unit = {},
     revealPath: String? = null,
@@ -212,6 +215,9 @@ fun BrowserScreen(
                     onSearch = { onOpenSearch(state.path) },
                     onOpenAnalysis = onOpenAnalysis,
                     onOpenSettings = onOpenSettings,
+                    onOpenFavorites = onOpenFavorites,
+                    isFavorite = state.path in state.favoritePaths,
+                    onToggleFavorite = { viewModel.toggleFavorite(state.path) },
                 )
             }
         },
@@ -358,6 +364,7 @@ fun BrowserScreen(
             onDelete = viewModel::showDelete,
             onProperties = viewModel::showProperties,
             onBatchRename = viewModel::showBatchRename,
+            onFavorite = { viewModel.toggleFavorite(it.path) },
         )
     }
 
@@ -416,6 +423,9 @@ private fun BrowserTopBar(
     onSearch: () -> Unit,
     onOpenAnalysis: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenFavorites: () -> Unit,
+    isFavorite: Boolean,
+    onToggleFavorite: () -> Unit,
 ) {
     var sortMenuOpen by remember { mutableStateOf(false) }
     var overflowOpen by remember { mutableStateOf(false) }
@@ -439,6 +449,16 @@ private fun BrowserTopBar(
             }
         },
         actions = {
+            IconButton(onClick = onToggleFavorite) {
+                Icon(
+                    imageVector = if (isFavorite) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                    contentDescription = stringResource(
+                        if (isFavorite) R.string.favorites_remove_current else R.string.favorites_add,
+                    ),
+                    tint = if (isFavorite) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             IconButton(onClick = onSearch) {
                 Icon(
                     imageVector = Icons.Filled.Search,
@@ -499,6 +519,13 @@ private fun BrowserTopBar(
                         onClick = {
                             overflowOpen = false
                             onOpenAnalysis()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.favorites_title)) },
+                        onClick = {
+                            overflowOpen = false
+                            onOpenFavorites()
                         },
                     )
                     DropdownMenuItem(

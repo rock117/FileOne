@@ -73,8 +73,9 @@ interface TrashDao {
 
 @Database(
     entities = [DirPrefEntity::class, TrashEntity::class, SearchHistoryEntity::class, OpenWithEntity::class,
-        CategoryStatEntity::class, LargeFileEntity::class, DuplicateEntity::class, AnalysisMetaEntity::class],
-    version = 5,
+        CategoryStatEntity::class, LargeFileEntity::class, DuplicateEntity::class, AnalysisMetaEntity::class,
+        FavoriteEntity::class],
+    version = 6,
     exportSchema = true,
 )
 abstract class FileOneDatabase : RoomDatabase() {
@@ -83,6 +84,7 @@ abstract class FileOneDatabase : RoomDatabase() {
     abstract fun searchHistoryDao(): SearchHistoryDao
     abstract fun openWithDao(): OpenWithDao
     abstract fun analysisDao(): AnalysisDao
+    abstract fun favoriteDao(): FavoriteDao
 
     companion object {
         val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -144,6 +146,14 @@ abstract class FileOneDatabase : RoomDatabase() {
                 )
                 db.execSQL(
                     "CREATE TABLE IF NOT EXISTS `analysis_meta` (`id` INTEGER NOT NULL PRIMARY KEY, `completedAt` INTEGER NOT NULL, `totalBytes` INTEGER NOT NULL, `fileCount` INTEGER NOT NULL)",
+                )
+            }
+        }
+
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `favorites` (`path` TEXT NOT NULL PRIMARY KEY, `alias` TEXT, `sortIndex` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL)",
                 )
             }
         }
