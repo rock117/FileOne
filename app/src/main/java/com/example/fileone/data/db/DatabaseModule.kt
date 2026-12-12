@@ -17,7 +17,7 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): FileOneDatabase =
         Room.databaseBuilder(context, FileOneDatabase::class.java, "fileone.db")
-            .addMigrations(FileOneDatabase.MIGRATION_1_2)
+            .addMigrations(FileOneDatabase.MIGRATION_1_2, FileOneDatabase.MIGRATION_2_3)
             .build()
 
     @Provides
@@ -25,4 +25,8 @@ object DatabaseModule {
 
     @Provides
     fun provideTrashDao(database: FileOneDatabase): TrashDao = database.trashDao()
+
+    @Provides
+    fun provideSearchHistoryDao(database: FileOneDatabase): SearchHistoryDao =
+        database.searchHistoryDao()
 }

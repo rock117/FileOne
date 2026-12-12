@@ -9,12 +9,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
 import androidx.compose.material.icons.outlined.DriveFileRenameOutline
+import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -30,6 +31,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.fileone.R
 import com.example.fileone.domain.model.FileItem
+
+/** 快捷面板可展示的动作，调用方按上下文裁剪，避免出现点了没反应的入口。 */
+enum class SheetAction {
+    OPEN, REVEAL, SHARE, RENAME, COPY, CUT, MOVE_TO, PROPERTIES, DELETE, BATCH_RENAME,
+}
 
 /**
  * 长按后的快捷操作面板：单项给完整动作，多选给批量动作。
@@ -49,6 +55,8 @@ fun QuickActionSheet(
     onDelete: (List<FileItem>) -> Unit,
     onProperties: (FileItem) -> Unit,
     onBatchRename: (List<FileItem>) -> Unit,
+    onRevealInFolder: ((FileItem) -> Unit)? = null,
+    actions: Set<SheetAction> = SheetAction.entries.toSet(),
 ) {
     if (items.isEmpty()) return
     val single = items.singleOrNull()
@@ -56,64 +64,83 @@ fun QuickActionSheet(
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(Modifier.padding(bottom = 24.dp)) {
+            Text(
+                text = single?.name ?: stringResource(R.string.browser_selected_count, items.size),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+            )
+
             if (single != null) {
-                Text(
-                    text = single.name,
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-                )
-                ActionRow(Icons.AutoMirrored.Outlined.OpenInNew, stringResource(R.string.op_open)) {
-                    onDismiss(); onOpen(single)
+                if (SheetAction.OPEN in actions) {
+                    ActionRow(Icons.AutoMirrored.Outlined.OpenInNew, stringResource(R.string.op_open)) {
+                        onDismiss(); onOpen(single)
+                    }
                 }
-                ActionRow(Icons.Outlined.Share, stringResource(R.string.op_share)) {
-                    onDismiss(); onShare(items)
+                if (SheetAction.REVEAL in actions && onRevealInFolder != null) {
+                    ActionRow(Icons.Outlined.FolderOpen, stringResource(R.string.op_reveal)) {
+                        onRevealInFolder(single)
+                    }
                 }
-                ActionRow(Icons.Outlined.DriveFileRenameOutline, stringResource(R.string.op_rename)) {
-                    onDismiss(); onRename(single)
+                if (SheetAction.SHARE in actions) {
+                    ActionRow(Icons.Outlined.Share, stringResource(R.string.op_share)) {
+                        onDismiss(); onShare(items)
+                    }
                 }
-                ActionRow(Icons.Outlined.ContentCopy, stringResource(R.string.op_copy)) {
-                    onDismiss(); onCopy(items)
+                if (SheetAction.RENAME in actions) {
+                    ActionRow(Icons.Outlined.DriveFileRenameOutline, stringResource(R.string.op_rename)) {
+                        onDismiss(); onRename(single)
+                    }
                 }
-                ActionRow(Icons.AutoMirrored.Outlined.DriveFileMove, stringResource(R.string.op_cut)) {
-                    onDismiss(); onCut(items)
+                if (SheetAction.COPY in actions) {
+                    ActionRow(Icons.Outlined.ContentCopy, stringResource(R.string.op_copy)) {
+                        onDismiss(); onCopy(items)
+                    }
                 }
-                ActionRow(Icons.AutoMirrored.Outlined.DriveFileMove, stringResource(R.string.op_move_to)) {
-                    onDismiss(); onMoveTo(items)
+                if (SheetAction.CUT in actions) {
+                    ActionRow(Icons.AutoMirrored.Outlined.DriveFileMove, stringResource(R.string.op_cut)) {
+                        onDismiss(); onCut(items)
+                    }
                 }
-                ActionRow(Icons.Outlined.Info, stringResource(R.string.op_properties)) {
-                    onDismiss(); onProperties(single)
+                if (SheetAction.MOVE_TO in actions) {
+                    ActionRow(Icons.AutoMirrored.Outlined.DriveFileMove, stringResource(R.string.op_move_to)) {
+                        onDismiss(); onMoveTo(items)
+                    }
                 }
-                ActionRow(
-                    icon = Icons.Outlined.Delete,
-                    label = stringResource(R.string.op_delete),
-                    destructive = true,
-                ) {
-                    onDismiss(); onDelete(items)
+                if (SheetAction.PROPERTIES in actions) {
+                    ActionRow(Icons.Outlined.Info, stringResource(R.string.op_properties)) {
+                        onDismiss(); onProperties(single)
+                    }
+                }
+                if (SheetAction.DELETE in actions) {
+                    ActionRow(Icons.Outlined.Delete, stringResource(R.string.op_delete), destructive = true) {
+                        onDismiss(); onDelete(items)
+                    }
                 }
             } else {
-                Text(
-                    text = stringResource(R.string.browser_selected_count, items.size),
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-                )
-                ActionRow(Icons.Outlined.Share, stringResource(R.string.op_share)) {
-                    onDismiss(); onShare(items)
+                if (SheetAction.SHARE in actions) {
+                    ActionRow(Icons.Outlined.Share, stringResource(R.string.op_share)) {
+                        onDismiss(); onShare(items)
+                    }
                 }
-                ActionRow(Icons.Outlined.ContentCopy, stringResource(R.string.op_copy)) {
-                    onDismiss(); onCopy(items)
+                if (SheetAction.COPY in actions) {
+                    ActionRow(Icons.Outlined.ContentCopy, stringResource(R.string.op_copy)) {
+                        onDismiss(); onCopy(items)
+                    }
                 }
-                ActionRow(Icons.AutoMirrored.Outlined.DriveFileMove, stringResource(R.string.op_cut)) {
-                    onDismiss(); onCut(items)
+                if (SheetAction.CUT in actions) {
+                    ActionRow(Icons.AutoMirrored.Outlined.DriveFileMove, stringResource(R.string.op_cut)) {
+                        onDismiss(); onCut(items)
+                    }
                 }
-                ActionRow(Icons.Outlined.DriveFileRenameOutline, stringResource(R.string.op_batch_rename)) {
-                    onDismiss(); onBatchRename(items)
+                if (SheetAction.BATCH_RENAME in actions) {
+                    ActionRow(Icons.Outlined.DriveFileRenameOutline, stringResource(R.string.op_batch_rename)) {
+                        onDismiss(); onBatchRename(items)
+                    }
                 }
-                ActionRow(
-                    icon = Icons.Outlined.Delete,
-                    label = stringResource(R.string.op_delete),
-                    destructive = true,
-                ) {
-                    onDismiss(); onDelete(items)
+                if (SheetAction.DELETE in actions) {
+                    ActionRow(Icons.Outlined.Delete, stringResource(R.string.op_delete), destructive = true) {
+                        onDismiss(); onDelete(items)
+                    }
                 }
             }
         }

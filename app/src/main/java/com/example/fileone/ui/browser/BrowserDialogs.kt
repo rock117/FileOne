@@ -105,7 +105,7 @@ fun BrowserDialogs(
 }
 
 @Composable
-private fun NameInputDialog(
+internal fun NameInputDialog(
     title: String,
     initialValue: String,
     existing: Set<String>,
@@ -160,7 +160,7 @@ private fun NameInputDialog(
 }
 
 @Composable
-private fun DeleteConfirmDialog(
+internal fun DeleteConfirmDialog(
     items: List<FileItem>,
     onDeleteToTrash: () -> Unit,
     onDeletePermanent: () -> Unit,

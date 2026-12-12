@@ -72,13 +72,14 @@ interface TrashDao {
 }
 
 @Database(
-    entities = [DirPrefEntity::class, TrashEntity::class],
-    version = 2,
+    entities = [DirPrefEntity::class, TrashEntity::class, SearchHistoryEntity::class],
+    version = 3,
     exportSchema = true,
 )
 abstract class FileOneDatabase : RoomDatabase() {
     abstract fun dirPrefDao(): DirPrefDao
     abstract fun trashDao(): TrashDao
+    abstract fun searchHistoryDao(): SearchHistoryDao
 
     companion object {
         val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -94,6 +95,19 @@ abstract class FileOneDatabase : RoomDatabase() {
                         `isDirectory` INTEGER NOT NULL,
                         `mimeType` TEXT,
                         `deletedAt` INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+            }
+        }
+
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `search_history` (
+                        `keyword` TEXT NOT NULL PRIMARY KEY,
+                        `searchedAt` INTEGER NOT NULL
                     )
                     """.trimIndent(),
                 )

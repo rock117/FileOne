@@ -92,4 +92,22 @@
     <string name="worker_ops_progress">已完成 %1$d / %2$d</string>
     <string name="worker_ops_cancel">取消</string>
     <string name="worker_ops_channel">文件操作</string>
+
+    <string name="search_hint">搜索文件名</string>
+    <string name="search_back">返回</string>
+    <string name="search_scope_current">当前目录</string>
+    <string name="search_scope_volume">整个存储</string>
+    <string name="search_empty">未找到相关文件</string>
+    <string name="search_history_title">最近搜索</string>
+    <string name="search_history_clear">清除</string>
+    <string name="search_result_count">%1$d 个结果</string>
+    <string name="search_need_permission">搜索需要「所有文件访问」权限</string>
+    <string name="search_category_all">全部</string>
+    <string name="category_image">图片</string>
+    <string name="category_video">视频</string>
+    <string name="category_audio">音频</string>
+    <string name="category_document">文档</string>
+    <string name="category_apk">安装包</string>
+    <string name="category_other">其他</string>
+    <string name="op_reveal">所在目录</string>
 </resources>

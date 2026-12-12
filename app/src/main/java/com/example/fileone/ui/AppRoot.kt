@@ -1,14 +1,27 @@
 package com.example.fileone.ui
 
+import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.fileone.data.storage.AccessLevel
 import com.example.fileone.ui.browser.BrowserScreen
 import com.example.fileone.ui.permission.PermissionScreen
 import com.example.fileone.ui.permission.PermissionViewModel
+import com.example.fileone.ui.search.SearchScreen
+
+private const val ROUTE_BROWSER = "browser"
+private const val ROUTE_SEARCH = "search"
+private const val ARG_PATH = "path"
+private const val KEY_REVEAL = "revealPath"
+private const val KEY_OPEN = "openPath"
 
 @Composable
 fun AppRoot(viewModel: PermissionViewModel = hiltViewModel()) {
@@ -26,11 +39,49 @@ fun AppRoot(viewModel: PermissionViewModel = hiltViewModel()) {
             allFilesIntent = viewModel::allFilesAccessIntent,
             onRefresh = viewModel::refresh,
         )
-    } else {
-        val context = androidx.compose.ui.platform.LocalContext.current
-        BrowserScreen(
-            accessLevel = state.level,
-            onGrantAllFiles = { context.startActivity(viewModel.allFilesAccessIntent()) },
-        )
+        return
+    }
+
+    val navController = rememberNavController()
+    val context = androidx.compose.ui.platform.LocalContext.current
+
+    NavHost(navController = navController, startDestination = ROUTE_BROWSER) {
+        composable(ROUTE_BROWSER) { entry ->
+            val openPath by entry.savedStateHandle
+                .getStateFlow<String?>(KEY_OPEN, null)
+                .collectAsStateWithLifecycle()
+            val revealPath by entry.savedStateHandle
+                .getStateFlow<String?>(KEY_REVEAL, null)
+                .collectAsStateWithLifecycle()
+
+            BrowserScreen(
+                accessLevel = state.level,
+                onGrantAllFiles = { context.startActivity(viewModel.allFilesAccessIntent()) },
+                onOpenSearch = { path ->
+                    navController.navigate("$ROUTE_SEARCH/${Uri.encode(path)}")
+                },
+                openPath = openPath,
+                onOpenConsumed = { entry.savedStateHandle[KEY_OPEN] = null },
+                revealPath = revealPath,
+                onRevealConsumed = { entry.savedStateHandle[KEY_REVEAL] = null },
+            )
+        }
+
+        composable(
+            route = "$ROUTE_SEARCH/{$ARG_PATH}",
+            arguments = listOf(navArgument(ARG_PATH) { type = NavType.StringType }),
+        ) {
+            SearchScreen(
+                onBack = { navController.popBackStack() },
+                onOpenDirectory = { path ->
+                    navController.previousBackStackEntry?.savedStateHandle?.set(KEY_OPEN, path)
+                    navController.popBackStack()
+                },
+                onRevealFile = { path ->
+                    navController.previousBackStackEntry?.savedStateHandle?.set(KEY_REVEAL, path)
+                    navController.popBackStack()
+                },
+            )
+        }
     }
 }

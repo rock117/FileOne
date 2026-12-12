@@ -70,6 +70,7 @@ data class BrowserUiState(
     val message: String? = null,
     val isBusy: Boolean = false,
     val progress: Float? = null,
+    val highlightPath: String? = null,
 ) {
     val inSelectionMode: Boolean get() = selection.isNotEmpty()
     val selectedItems: List<FileItem> get() = items.filter { it.path in selection }
@@ -119,6 +120,21 @@ class BrowserViewModel @Inject constructor(
     }
 
     fun refresh() = load(_state.value.path, resetScroll = true)
+
+    /** 从搜索结果跳转到文件所在目录并高亮该文件。 */
+    fun revealFile(filePath: String) {
+        val parent = filePath.substringBeforeLast('/', "")
+        if (parent.isEmpty()) return
+        if (parent == _state.value.path) {
+            _state.update { it.copy(highlightPath = filePath) }
+        } else {
+            if (_state.value.path.isNotEmpty()) {
+                persistCurrentPrefs()
+                history.addLast(_state.value.path)
+            }
+            load(parent, resetScroll = false, highlight = filePath)
+        }
+    }
 
     fun setSort(field: SortField) {
         val next = _state.value.sort.toggle(field)
@@ -417,7 +433,7 @@ class BrowserViewModel @Inject constructor(
         }
     }
 
-    private fun load(path: String, resetScroll: Boolean) {
+    private fun load(path: String, resetScroll: Boolean, highlight: String? = null) {
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
             val pref = prefsRepository.prefFor(path)
@@ -437,6 +453,7 @@ class BrowserViewModel @Inject constructor(
                     selection = emptySet(),
                     pendingScrollIndex = null,
                     canGoUp = history.isNotEmpty() || path != rootPath,
+                    highlightPath = highlight,
                 )
             }
 

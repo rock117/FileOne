@@ -22,6 +22,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Sort
 import androidx.compose.material.icons.automirrored.outlined.ViewList
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.ContentPaste
@@ -83,6 +84,11 @@ private const val INDEX_BAR_THRESHOLD = 50
 fun BrowserScreen(
     accessLevel: AccessLevel = AccessLevel.FULL,
     onGrantAllFiles: () -> Unit = {},
+    onOpenSearch: (String) -> Unit = {},
+    openPath: String? = null,
+    onOpenConsumed: () -> Unit = {},
+    revealPath: String? = null,
+    onRevealConsumed: () -> Unit = {},
     viewModel: BrowserViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -101,6 +107,18 @@ fun BrowserScreen(
 
     BackHandler(enabled = state.canGoUp || state.inSelectionMode) {
         viewModel.navigateUp()
+    }
+
+    LaunchedEffect(openPath) {
+        val target = openPath ?: return@LaunchedEffect
+        viewModel.openDirectory(target)
+        onOpenConsumed()
+    }
+
+    LaunchedEffect(revealPath) {
+        val target = revealPath ?: return@LaunchedEffect
+        viewModel.revealFile(target)
+        onRevealConsumed()
     }
 
     LaunchedEffect(state.message) {
@@ -156,6 +174,7 @@ fun BrowserScreen(
                     onToggleHidden = viewModel::toggleHiddenFiles,
                     onRefresh = viewModel::refresh,
                     onPaste = viewModel::paste,
+                    onSearch = { onOpenSearch(state.path) },
                 )
             }
         },
@@ -257,6 +276,7 @@ fun BrowserScreen(
                                 item = item,
                                 selected = item.path in state.selection,
                                 thumbnailsEnabled = thumbnailsEnabled,
+                                highlighted = item.path == state.highlightPath,
                                 onClick = {
                                     onItemClick(viewModel, item, state.inSelectionMode) {
                                         openSheetFor(item)
@@ -353,6 +373,7 @@ private fun BrowserTopBar(
     onToggleHidden: () -> Unit,
     onRefresh: () -> Unit,
     onPaste: () -> Unit,
+    onSearch: () -> Unit,
 ) {
     var sortMenuOpen by remember { mutableStateOf(false) }
 
@@ -375,6 +396,12 @@ private fun BrowserTopBar(
             }
         },
         actions = {
+            IconButton(onClick = onSearch) {
+                Icon(
+                    imageVector = Icons.Filled.Search,
+                    contentDescription = stringResource(R.string.search_hint),
+                )
+            }
             if (hasClipboard) {
                 IconButton(onClick = onPaste) {
                     Icon(
