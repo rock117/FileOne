@@ -17,7 +17,11 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): FileOneDatabase =
         Room.databaseBuilder(context, FileOneDatabase::class.java, "fileone.db")
-            .addMigrations(FileOneDatabase.MIGRATION_1_2, FileOneDatabase.MIGRATION_2_3)
+            .addMigrations(
+                FileOneDatabase.MIGRATION_1_2,
+                FileOneDatabase.MIGRATION_2_3,
+                FileOneDatabase.MIGRATION_3_4,
+            )
             .build()
 
     @Provides
@@ -29,4 +33,7 @@ object DatabaseModule {
     @Provides
     fun provideSearchHistoryDao(database: FileOneDatabase): SearchHistoryDao =
         database.searchHistoryDao()
+
+    @Provides
+    fun provideOpenWithDao(database: FileOneDatabase): OpenWithDao = database.openWithDao()
 }

@@ -110,4 +110,10 @@
     <string name="category_apk">安装包</string>
     <string name="category_other">其他</string>
     <string name="op_reveal">所在目录</string>
+
+    <string name="preview_back">返回</string>
+    <string name="preview_truncated">文件较大，仅显示前 1 MB 内容</string>
+    <string name="preview_image_title">图片</string>
+    <string name="preview_no_images">当前目录没有可预览的图片</string>
+    <string name="open_with_title">打开方式</string>
 </resources>

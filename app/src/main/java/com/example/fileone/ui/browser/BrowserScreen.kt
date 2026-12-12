@@ -71,6 +71,8 @@ import com.example.fileone.data.storage.AccessLevel
 import com.example.fileone.domain.model.FileItem
 import com.example.fileone.domain.model.SortField
 import com.example.fileone.domain.model.ViewMode
+import com.example.fileone.data.open.OpenOutcome
+import com.example.fileone.ui.ops.AppChooserDialog
 import com.example.fileone.ui.ops.shareFiles
 import com.example.fileone.ui.permission.LimitedModeCard
 import com.example.fileone.ui.storage.RestrictedPathCard
@@ -78,6 +80,8 @@ import com.example.fileone.ui.storage.rememberSafTreeLauncher
 import kotlinx.coroutines.launch
 
 private const val INDEX_BAR_THRESHOLD = 50
+internal const val PREVIEW_TEXT = "preview_text"
+internal const val PREVIEW_IMAGE = "preview_image"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -85,6 +89,7 @@ fun BrowserScreen(
     accessLevel: AccessLevel = AccessLevel.FULL,
     onGrantAllFiles: () -> Unit = {},
     onOpenSearch: (String) -> Unit = {},
+    onOpenPreview: (String, String) -> Unit = { _, _ -> },
     openPath: String? = null,
     onOpenConsumed: () -> Unit = {},
     revealPath: String? = null,
@@ -119,6 +124,33 @@ fun BrowserScreen(
         val target = revealPath ?: return@LaunchedEffect
         viewModel.revealFile(target)
         onRevealConsumed()
+    }
+
+    LaunchedEffect(state.openOutcome) {
+        when (val outcome = state.openOutcome) {
+            null -> Unit
+            is OpenOutcome.BuiltInText -> {
+                onOpenPreview(PREVIEW_TEXT, outcome.path)
+                viewModel.consumeOpenOutcome()
+            }
+
+            is OpenOutcome.BuiltInImage -> {
+                onOpenPreview(PREVIEW_IMAGE, outcome.path)
+                viewModel.consumeOpenOutcome()
+            }
+
+            is OpenOutcome.Launch -> {
+                runCatching { context.startActivity(outcome.intent) }
+                viewModel.consumeOpenOutcome()
+            }
+
+            is OpenOutcome.Message -> {
+                snackbarHostState.showSnackbar(outcome.text)
+                viewModel.consumeOpenOutcome()
+            }
+
+            is OpenOutcome.Choose -> Unit
+        }
     }
 
     LaunchedEffect(state.message) {
@@ -257,9 +289,7 @@ fun BrowserScreen(
                                 selected = item.path in state.selection,
                                 thumbnailsEnabled = thumbnailsEnabled,
                                 onClick = {
-                                    onItemClick(viewModel, item, state.inSelectionMode) {
-                                        openSheetFor(item)
-                                    }
+                                    onItemClick(viewModel, item, state.inSelectionMode)
                                 },
                                 onLongClick = { openSheetFor(item) },
                             )
@@ -278,9 +308,7 @@ fun BrowserScreen(
                                 thumbnailsEnabled = thumbnailsEnabled,
                                 highlighted = item.path == state.highlightPath,
                                 onClick = {
-                                    onItemClick(viewModel, item, state.inSelectionMode) {
-                                        openSheetFor(item)
-                                    }
+                                    onItemClick(viewModel, item, state.inSelectionMode)
                                 },
                                 onLongClick = { openSheetFor(item) },
                             )
@@ -328,6 +356,14 @@ fun BrowserScreen(
         )
     }
 
+    (state.openOutcome as? OpenOutcome.Choose)?.let { choose ->
+        AppChooserDialog(
+            choices = choose.choices,
+            onPick = viewModel::chooseApp,
+            onDismiss = viewModel::consumeOpenOutcome,
+        )
+    }
+
     BrowserDialogs(
         dialog = state.dialog,
         rootPath = state.rootPath,
@@ -349,12 +385,11 @@ private fun onItemClick(
     viewModel: BrowserViewModel,
     item: FileItem,
     inSelectionMode: Boolean,
-    onOpenFile: () -> Unit,
 ) {
     when {
         inSelectionMode -> viewModel.toggleSelection(item.path)
         item.isDirectory -> viewModel.openDirectory(item.path)
-        else -> onOpenFile()
+        else -> viewModel.openFile(item)
     }
 }
 

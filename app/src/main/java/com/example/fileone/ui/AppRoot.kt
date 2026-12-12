@@ -15,10 +15,14 @@ import com.example.fileone.data.storage.AccessLevel
 import com.example.fileone.ui.browser.BrowserScreen
 import com.example.fileone.ui.permission.PermissionScreen
 import com.example.fileone.ui.permission.PermissionViewModel
+import com.example.fileone.ui.preview.ImagePreviewScreen
+import com.example.fileone.ui.preview.TextPreviewScreen
 import com.example.fileone.ui.search.SearchScreen
 
 private const val ROUTE_BROWSER = "browser"
 private const val ROUTE_SEARCH = "search"
+private const val ROUTE_PREVIEW_TEXT = "preview_text"
+private const val ROUTE_PREVIEW_IMAGE = "preview_image"
 private const val ARG_PATH = "path"
 private const val KEY_REVEAL = "revealPath"
 private const val KEY_OPEN = "openPath"
@@ -60,11 +64,28 @@ fun AppRoot(viewModel: PermissionViewModel = hiltViewModel()) {
                 onOpenSearch = { path ->
                     navController.navigate("$ROUTE_SEARCH/${Uri.encode(path)}")
                 },
+                onOpenPreview = { route, path ->
+                    navController.navigate("$route/${Uri.encode(path)}")
+                },
                 openPath = openPath,
                 onOpenConsumed = { entry.savedStateHandle[KEY_OPEN] = null },
                 revealPath = revealPath,
                 onRevealConsumed = { entry.savedStateHandle[KEY_REVEAL] = null },
             )
+        }
+
+        composable(
+            route = "$ROUTE_PREVIEW_TEXT/{$ARG_PATH}",
+            arguments = listOf(navArgument(ARG_PATH) { type = NavType.StringType }),
+        ) {
+            TextPreviewScreen(onBack = { navController.popBackStack() })
+        }
+
+        composable(
+            route = "$ROUTE_PREVIEW_IMAGE/{$ARG_PATH}",
+            arguments = listOf(navArgument(ARG_PATH) { type = NavType.StringType }),
+        ) {
+            ImagePreviewScreen(onBack = { navController.popBackStack() })
         }
 
         composable(

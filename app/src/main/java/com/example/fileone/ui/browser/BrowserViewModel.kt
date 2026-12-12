@@ -6,6 +6,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.work.WorkInfo
 import com.example.fileone.data.ops.ConflictPolicy
 import com.example.fileone.data.ops.FileOperationRepository
+import com.example.fileone.data.open.AppChoice
+import com.example.fileone.data.open.FileOpener
+import com.example.fileone.data.open.OpenOutcome
 import com.example.fileone.data.ops.OpOutcome
 import com.example.fileone.data.prefs.BrowserPrefsRepository
 import com.example.fileone.data.prefs.toSortOrder
@@ -71,6 +74,8 @@ data class BrowserUiState(
     val isBusy: Boolean = false,
     val progress: Float? = null,
     val highlightPath: String? = null,
+    val openOutcome: OpenOutcome? = null,
+    val chooserItem: FileItem? = null,
 ) {
     val inSelectionMode: Boolean get() = selection.isNotEmpty()
     val selectedItems: List<FileItem> get() = items.filter { it.path in selection }
@@ -82,6 +87,7 @@ class BrowserViewModel @Inject constructor(
     private val prefsRepository: BrowserPrefsRepository,
     private val operations: FileOperationRepository,
     private val scheduler: FileOperationScheduler,
+    private val opener: FileOpener,
 ) : ViewModel() {
 
     private var activeWorkId: UUID? = null
@@ -229,6 +235,34 @@ class BrowserViewModel @Inject constructor(
 
     fun consumeMessage() {
         _state.update { it.copy(message = null) }
+    }
+
+    // ---- 打开文件 ----
+
+    fun openFile(item: FileItem) {
+        viewModelScope.launch {
+            val outcome = opener.open(item)
+            _state.update {
+                it.copy(
+                    openOutcome = outcome,
+                    chooserItem = item.takeIf { outcome is OpenOutcome.Choose },
+                )
+            }
+        }
+    }
+
+    fun consumeOpenOutcome() {
+        _state.update { it.copy(openOutcome = null, chooserItem = null) }
+    }
+
+    fun chooseApp(choice: AppChoice) {
+        val item = _state.value.chooserItem ?: return
+        val outcome = _state.value.openOutcome as? OpenOutcome.Choose ?: return
+        opener.launch(opener.launchChoice(item, outcome.mimeType, choice))
+        viewModelScope.launch {
+            opener.remember(outcome.mimeType, choice.packageName, choice.className)
+        }
+        consumeOpenOutcome()
     }
 
     // ---- 对话框入口 ----
