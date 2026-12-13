@@ -50,6 +50,24 @@ class FileOpener @Inject constructor(
         if (mime.startsWith("text/") || item.extension in TEXT_EXTENSIONS) {
             return@withContext OpenOutcome.BuiltInText(item.path)
         }
+        if (item.extension == "apk") {
+            // 安装包直接用系统安装器打开，避免把自己放进选择列表里
+            return@withContext runCatching {
+                val uri = FileProvider.getUriForFile(
+                    context,
+                    "${context.packageName}.fileprovider",
+                    file,
+                )
+                OpenOutcome.Launch(
+                    Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(uri, "application/vnd.android.package-archive")
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    },
+                )
+            }.getOrElse {
+                OpenOutcome.Message("无法启动安装器，请允许 FileOne 安装未知应用")
+            }
+        }
         if (mime.startsWith("image/")) {
             return@withContext OpenOutcome.BuiltInImage(item.path)
         }

@@ -201,4 +201,7 @@
     <string name="source_browser">浏览器</string>
     <string name="source_cloud">网盘</string>
     <string name="source_other">其他</string>
+    <string name="received_saved">已保存 %1 到 Download/FileOne</string>
+    <string name="received_failed">接收文件失败</string>
+    <string name="install_failed">无法启动安装器，请在系统设置中允许 FileOne 安装未知应用</string>
 </resources>
