@@ -13,6 +13,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.fileone.data.storage.AccessLevel
 import com.example.fileone.ui.analysis.AnalysisScreen
+import com.example.fileone.ui.apps.AppsScreen
+import com.example.fileone.ui.lan.LanTransferScreen
+import com.example.fileone.ui.zip.ZipBrowserScreen
 import com.example.fileone.ui.browser.BrowserScreen
 import com.example.fileone.ui.dashboard.CategoryListScreen
 import com.example.fileone.ui.dashboard.DashboardScreen
@@ -36,6 +39,9 @@ private const val ROUTE_FAVORITES = "favorites"
 private const val ROUTE_CATEGORY = "category"
 private const val ROUTE_TRASH = "trash"
 private const val ROUTE_RECEIVED = "received"
+private const val ROUTE_LAN = "lan"
+private const val ROUTE_APPS = "apps"
+private const val ROUTE_ZIP = "zip"
 private const val ROUTE_PREVIEW_TEXT = "preview_text"
 private const val ROUTE_PREVIEW_IMAGE = "preview_image"
 private const val ARG_PATH = "path"
@@ -117,6 +123,9 @@ fun AppRoot(
                 onOpenSettings = { navController.navigate(ROUTE_SETTINGS) },
                 onOpenFavorites = { navController.navigate(ROUTE_FAVORITES) },
                 onOpenTrash = { navController.navigate(ROUTE_TRASH) },
+                onOpenLan = { navController.navigate(ROUTE_LAN) },
+                onOpenApps = { navController.navigate(ROUTE_APPS) },
+                onOpenZip = { path -> navController.navigate("$ROUTE_ZIP/${Uri.encode(path)}") },
                 openPath = openPath ?: argPath ?: initialOpenPath,
                 onOpenConsumed = { entry.savedStateHandle[KEY_OPEN] = null },
                 revealPath = revealPath,
@@ -142,6 +151,21 @@ fun AppRoot(
 
         composable(ROUTE_SETTINGS) {
             SettingsScreen(onBack = { navController.popBackStack() })
+        }
+
+        composable(ROUTE_LAN) {
+            LanTransferScreen(onBack = { navController.popBackStack() })
+        }
+
+        composable(ROUTE_APPS) {
+            AppsScreen(onBack = { navController.popBackStack() })
+        }
+
+        composable(
+            route = "$ROUTE_ZIP/{$ARG_PATH}",
+            arguments = listOf(navArgument(ARG_PATH) { type = NavType.StringType }),
+        ) {
+            ZipBrowserScreen(onBack = { navController.popBackStack() })
         }
 
         composable(ROUTE_RECEIVED) {

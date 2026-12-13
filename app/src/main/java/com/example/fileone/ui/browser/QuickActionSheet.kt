@@ -15,6 +15,7 @@ import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.DriveFileRenameOutline
 import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.FolderZip
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.StarBorder
@@ -35,7 +36,7 @@ import com.example.fileone.domain.model.FileItem
 
 /** 快捷面板可展示的动作，调用方按上下文裁剪，避免出现点了没反应的入口。 */
 enum class SheetAction {
-    OPEN, REVEAL, SHARE, RENAME, COPY, CUT, MOVE_TO, PROPERTIES, DELETE, BATCH_RENAME, FAVORITE,
+    OPEN, REVEAL, SHARE, RENAME, COPY, CUT, MOVE_TO, PROPERTIES, DELETE, BATCH_RENAME, FAVORITE, PACK_SHARE,
 }
 
 /**
@@ -58,6 +59,7 @@ fun QuickActionSheet(
     onBatchRename: (List<FileItem>) -> Unit,
     onRevealInFolder: ((FileItem) -> Unit)? = null,
     onFavorite: ((FileItem) -> Unit)? = null,
+    onPackShare: ((List<FileItem>) -> Unit)? = null,
     actions: Set<SheetAction> = SheetAction.entries.toSet(),
 ) {
     if (items.isEmpty()) return
@@ -137,6 +139,11 @@ fun QuickActionSheet(
                 if (SheetAction.CUT in actions) {
                     ActionRow(Icons.AutoMirrored.Outlined.DriveFileMove, stringResource(R.string.op_cut)) {
                         onDismiss(); onCut(items)
+                    }
+                }
+                if (SheetAction.PACK_SHARE in actions && onPackShare != null) {
+                    ActionRow(Icons.Outlined.FolderZip, stringResource(R.string.op_pack_share)) {
+                        onDismiss(); onPackShare(items)
                     }
                 }
                 if (SheetAction.BATCH_RENAME in actions) {

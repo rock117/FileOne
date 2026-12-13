@@ -82,6 +82,7 @@ class CategoryListViewModel @Inject constructor(
                 }
                 is OpenOutcome.BuiltInText -> _state.update { it.copy(message = "文本预览请从浏览页打开") }
                 is OpenOutcome.BuiltInImage -> _state.update { it.copy(message = "图片预览请从浏览页打开") }
+                is OpenOutcome.ZipArchive -> _state.update { it.copy(message = "压缩包请从浏览页打开") }
             }
         }
     }

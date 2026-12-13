@@ -30,6 +30,14 @@
     <!-- 接收其他应用送来的 APK 后直接安装 -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
+    <!-- 局域网传输：监听本地端口 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- 列出全部已安装应用（备份 APK） -->
+    <uses-permission
+        android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+
     <!-- 分发打开文件时需能查询可处理的应用 -->
     <queries>
         <intent>

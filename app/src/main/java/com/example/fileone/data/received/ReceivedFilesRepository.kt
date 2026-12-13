@@ -78,6 +78,8 @@ class ReceivedFilesRepository @Inject constructor(
             .forEach { file ->
                 if (!file.isFile) return@forEach
                 if (file.name.startsWith(".")) return@forEach
+                if (file.length() == 0L) return@forEach
+                if (isNoise(file.name)) return@forEach
                 val item = file.toItem()
                 into.putIfAbsent(item.path, ReceivedFile(item, inferSource(item.path, item.name)))
             }
@@ -129,6 +131,13 @@ class ReceivedFilesRepository @Inject constructor(
         }
 
         return items
+    }
+
+    /** 过滤 0 字节与系统/分享产生的临时文件，避免噪音。 */
+    private fun isNoise(name: String): Boolean {
+        val lower = name.lowercase()
+        return lower.endsWith(".tmp") || lower.endsWith(".part") ||
+            lower.startsWith("escheck") || lower.startsWith("oplusdrag_")
     }
 
     private fun File.toItem() = FileItem(

@@ -20,6 +20,7 @@ import com.example.fileone.data.prefs.toViewMode
 import com.example.fileone.data.db.TrashEntity
 import com.example.fileone.data.favorites.FavoriteRepository
 import com.example.fileone.data.trash.TrashRepository
+import com.example.fileone.data.zip.ZipTools
 import com.example.fileone.data.settings.SettingsRepository
 import com.example.fileone.data.storage.StorageAccessException
 import com.example.fileone.data.worker.FileOperationScheduler
@@ -105,6 +106,7 @@ class BrowserViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val favorites: FavoriteRepository,
     private val trashRepository: TrashRepository,
+    private val zipTools: ZipTools,
 ) : ViewModel() {
 
     private var activeWorkId: UUID? = null
@@ -359,6 +361,27 @@ class BrowserViewModel @Inject constructor(
         if (items.isEmpty()) return
         _state.update {
             it.copy(clipboard = Clipboard(TransferMode.MOVE, items), selection = emptySet())
+        }
+    }
+
+    /** 把多选文件打成一个 zip，交给调用方分享。 */
+    fun packItems(items: List<FileItem>, onReady: (FileItem) -> Unit) {
+        if (items.isEmpty()) return
+        viewModelScope.launch {
+            zipTools.pack(items, java.io.File(context.cacheDir, "share"), "FileOne_${System.currentTimeMillis()}.zip")
+                .onSuccess { file ->
+                    onReady(
+                        FileItem(
+                            name = file.name,
+                            path = file.absolutePath,
+                            isDirectory = false,
+                            size = file.length(),
+                            lastModified = file.lastModified(),
+                            mimeType = "application/zip",
+                        ),
+                    )
+                }
+                .onFailure { _state.update { s -> s.copy(message = "打包失败") } }
         }
     }
 

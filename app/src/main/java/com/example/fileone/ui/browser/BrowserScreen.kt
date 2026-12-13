@@ -99,6 +99,9 @@ fun BrowserScreen(
     onOpenSettings: () -> Unit = {},
     onOpenFavorites: () -> Unit = {},
     onOpenTrash: () -> Unit = {},
+    onOpenLan: () -> Unit = {},
+    onOpenApps: () -> Unit = {},
+    onOpenZip: (String) -> Unit = {},
     openPath: String? = null,
     onOpenConsumed: () -> Unit = {},
     revealPath: String? = null,
@@ -155,6 +158,11 @@ fun BrowserScreen(
 
             is OpenOutcome.Message -> {
                 snackbarHostState.showSnackbar(outcome.text)
+                viewModel.consumeOpenOutcome()
+            }
+
+            is OpenOutcome.ZipArchive -> {
+                onOpenZip(outcome.path)
                 viewModel.consumeOpenOutcome()
             }
 
@@ -243,6 +251,8 @@ fun BrowserScreen(
                     onOpenSettings = onOpenSettings,
                     onOpenFavorites = onOpenFavorites,
                     onOpenTrash = onOpenTrash,
+                    onOpenLan = onOpenLan,
+                    onOpenApps = onOpenApps,
                     isFavorite = state.path in state.favoritePaths,
                     onToggleFavorite = { viewModel.toggleFavorite(state.path) },
                 )
@@ -394,6 +404,9 @@ fun BrowserScreen(
             onProperties = viewModel::showProperties,
             onBatchRename = viewModel::showBatchRename,
             onFavorite = { viewModel.toggleFavorite(it.path) },
+            onPackShare = { items ->
+                viewModel.packItems(items) { zip -> shareFiles(context, listOf(zip)) }
+            },
         )
     }
 
@@ -454,6 +467,8 @@ private fun BrowserTopBar(
     onOpenSettings: () -> Unit,
     onOpenFavorites: () -> Unit,
     onOpenTrash: () -> Unit,
+    onOpenLan: () -> Unit,
+    onOpenApps: () -> Unit,
     isFavorite: Boolean,
     onToggleFavorite: () -> Unit,
 ) {
@@ -556,6 +571,20 @@ private fun BrowserTopBar(
                         onClick = {
                             overflowOpen = false
                             onOpenFavorites()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.lan_title)) },
+                        onClick = {
+                            overflowOpen = false
+                            onOpenLan()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.apps_title)) },
+                        onClick = {
+                            overflowOpen = false
+                            onOpenApps()
                         },
                     )
                     DropdownMenuItem(

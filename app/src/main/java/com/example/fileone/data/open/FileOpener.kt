@@ -8,6 +8,7 @@ import android.net.Uri
 import androidx.core.content.FileProvider
 import androidx.core.graphics.drawable.toBitmap
 import com.example.fileone.data.IoDispatcher
+import com.example.fileone.data.zip.SUPPORTED_ZIP_EXTENSIONS
 import com.example.fileone.domain.model.FileItem
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
@@ -25,6 +26,7 @@ data class AppChoice(
 
 sealed interface OpenOutcome {
     data class BuiltInText(val path: String) : OpenOutcome
+    data class ZipArchive(val path: String) : OpenOutcome
     data class BuiltInImage(val path: String) : OpenOutcome
     data class Launch(val intent: Intent) : OpenOutcome
     data class Choose(val mimeType: String, val choices: List<AppChoice>) : OpenOutcome
@@ -49,6 +51,9 @@ class FileOpener @Inject constructor(
         val mime = item.mimeType ?: "application/octet-stream"
         if (mime.startsWith("text/") || item.extension in TEXT_EXTENSIONS) {
             return@withContext OpenOutcome.BuiltInText(item.path)
+        }
+        if (item.extension in SUPPORTED_ZIP_EXTENSIONS) {
+            return@withContext OpenOutcome.ZipArchive(item.path)
         }
         if (item.extension == "apk") {
             // 安装包直接用系统安装器打开，避免把自己放进选择列表里
