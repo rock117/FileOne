@@ -190,4 +190,15 @@
     <string name="trash_restore">恢复</string>
     <string name="trash_purge">彻底删除</string>
     <string name="undo_delete">撤销</string>
+
+    <string name="received_title">最近收到</string>
+    <string name="received_search_hint">搜索收到的文件</string>
+    <string name="received_empty">没有找到最近收到的文件</string>
+    <string name="received_no_source">没有可读取的接收目录。若文件在微信里，可让对方「保存到手机」，或使用微信内置的文件管理。</string>
+    <string name="received_more">查看全部</string>
+    <string name="source_wechat">微信</string>
+    <string name="source_qq">QQ</string>
+    <string name="source_browser">浏览器</string>
+    <string name="source_cloud">网盘</string>
+    <string name="source_other">其他</string>
 </resources>

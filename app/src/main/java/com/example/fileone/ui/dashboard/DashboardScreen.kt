@@ -62,6 +62,7 @@ fun DashboardScreen(
     onOpenBrowser: () -> Unit,
     onOpenAnalysis: () -> Unit,
     onOpenFavorites: () -> Unit,
+    onOpenReceived: () -> Unit,
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -157,6 +158,14 @@ fun DashboardScreen(
                     counts = state.categoryCounts,
                     accessLevel = state.accessLevel,
                     onOpen = onOpenCategory,
+                )
+            }
+
+            item {
+                SectionRow(
+                    title = stringResource(R.string.received_title),
+                    action = stringResource(R.string.received_more),
+                    onAction = onOpenReceived,
                 )
             }
 

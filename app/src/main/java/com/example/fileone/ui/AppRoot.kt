@@ -20,6 +20,7 @@ import com.example.fileone.ui.favorites.FavoritesScreen
 import com.example.fileone.ui.permission.PermissionScreen
 import com.example.fileone.ui.permission.PermissionViewModel
 import com.example.fileone.ui.preview.ImagePreviewScreen
+import com.example.fileone.ui.received.ReceivedScreen
 import com.example.fileone.ui.preview.TextPreviewScreen
 import com.example.fileone.ui.search.SearchScreen
 import com.example.fileone.ui.settings.SettingsScreen
@@ -34,6 +35,7 @@ private const val ROUTE_SETTINGS = "settings"
 private const val ROUTE_FAVORITES = "favorites"
 private const val ROUTE_CATEGORY = "category"
 private const val ROUTE_TRASH = "trash"
+private const val ROUTE_RECEIVED = "received"
 private const val ROUTE_PREVIEW_TEXT = "preview_text"
 private const val ROUTE_PREVIEW_IMAGE = "preview_image"
 private const val ARG_PATH = "path"
@@ -81,6 +83,7 @@ fun AppRoot(
                 onOpenBrowser = { navController.navigate(ROUTE_BROWSER) },
                 onOpenAnalysis = { navController.navigate(ROUTE_ANALYSIS) },
                 onOpenFavorites = { navController.navigate(ROUTE_FAVORITES) },
+                onOpenReceived = { navController.navigate(ROUTE_RECEIVED) },
             )
         }
 
@@ -139,6 +142,10 @@ fun AppRoot(
 
         composable(ROUTE_SETTINGS) {
             SettingsScreen(onBack = { navController.popBackStack() })
+        }
+
+        composable(ROUTE_RECEIVED) {
+            ReceivedScreen(onBack = { navController.popBackStack() })
         }
 
         composable(ROUTE_TRASH) {
